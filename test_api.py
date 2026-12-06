@@ -14,7 +14,9 @@ from unittest.mock import patch
 class ApiTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
-        os.environ["GIGAAM_DATA_ROOT"] = self.directory.name
+        env = patch.dict(os.environ, {"GIGAAM_DATA_ROOT": self.directory.name})
+        env.start()
+        self.addCleanup(env.stop)
         stubs = {name: types.ModuleType(name) for name in ("torch", "gigaam", "soundfile")}
         with patch.dict(sys.modules, stubs):
             spec = importlib.util.spec_from_file_location("api_under_test", Path(__file__).with_name("app.py"))
@@ -47,10 +49,9 @@ class ApiTests(unittest.TestCase):
             time.sleep(.01)
         self.assertEqual(job["status"], "done", job)
         self.assertEqual(job["result"]["primary_format"], "srt")
-        response = self.client.get("/download/" + job["result"]["files"]["srt"])
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data.decode(), "1\n00:00:00,000 --> 00:00:02,000\nТекст встречи\n\n")
-        response.close()
+        with self.client.get("/download/" + job["result"]["files"]["srt"]) as response:
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.data.decode(), "1\n00:00:00,000 --> 00:00:02,000\nТекст встречи\n\n")
         other = self.module.OUTPUTS_DIR / "other-meeting.srt"
         other.write_text("keep")
         self.assertEqual(self.client.delete("/api/jobs/" + job_id).status_code, 200)

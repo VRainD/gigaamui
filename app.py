@@ -96,10 +96,10 @@ def save_outputs(stem: str, text: str, segments: list):
     json_path = OUTPUTS_DIR / f"{base}.json"
     srt_path = OUTPUTS_DIR / f"{base}.srt"
 
-    txt_path.write_text(text, encoding="utf-8")
-    json_path.write_text(json.dumps({"text": text, "segments": segments}, ensure_ascii=False, indent=2), encoding="utf-8")
+    txt_path.write_text(text, encoding="utf-8", newline="\n")
+    json_path.write_text(json.dumps({"text": text, "segments": segments}, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
 
-    srt_path.write_text(render_srt(segments), encoding="utf-8")
+    srt_path.write_text(render_srt(segments), encoding="utf-8", newline="\n")
     return txt_path.name, json_path.name, srt_path.name
 
 

@@ -5,4 +5,5 @@ WORKDIR /app
 COPY app.py subtitles.py /app/
 COPY templates /app/templates
 COPY README.md /app/README.md
+COPY test_api.py test_subtitles.py /app/
 CMD ["python3", "app.py"]
